@@ -3,6 +3,7 @@ export {
   declareMcpActorReference,
   initiateMigrationPlan,
   registerProjectionOperator,
+  updateOperatorGuideStatus,
   verifyExtractionChecksum,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -13,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BlueprintDefinition,
   ExtractionRecord,
+  RepositoryAnchor,
   McpActorDefinition,
   MigrationPlan,
+  SekaiShushuDomain,
   OperatorQuickstartGuide,
   ProjectionOperatorRecord,
 } from './ontology/objects.js';

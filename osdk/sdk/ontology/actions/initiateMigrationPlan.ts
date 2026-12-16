@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateMigrationPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,23 +47,35 @@ export namespace initiateMigrationPlan {
       nullable: false;
       type: 'string';
     };
-    planName: {
-      displayName: 'PlanName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceRepository: {
-      displayName: 'SourceRepository';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
+    initiatedAt: {
+      displayName: 'InitiatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    planId: {
+      displayName: 'PlanId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourcePath: {
+      displayName: 'SourcePath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     status: {
       displayName: 'Status';
@@ -71,8 +83,8 @@ export namespace initiateMigrationPlan {
       nullable: true;
       type: 'string';
     };
-    targetRepository: {
-      displayName: 'TargetRepository';
+    targetPath: {
+      displayName: 'TargetPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,10 @@ export namespace initiateMigrationPlan {
   };
 
   /**
-   * Start a new migration plan to extract records from a source repository into this artifact repository.
+   * Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +119,19 @@ export namespace initiateMigrationPlan {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly planName: ActionParam.PrimitiveType<'string'>;
+    readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceRepository: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly planId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
 
     readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetRepository: ActionParam.PrimitiveType<'string'>;
+    readonly targetPath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace initiateMigrationPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Start a new migration plan to extract records from a source repository into this artifact repository.
+     * Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateMigrationPlan.Params,
@@ -140,30 +156,32 @@ export namespace initiateMigrationPlan {
 }
 
 /**
- * Start a new migration plan to extract records from a source repository into this artifact repository.
+ * Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} planName
- * @param {ActionParam.PrimitiveType<"string">} sourceRepository
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} planId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourcePath
  * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"string">} targetRepository
+ * @param {ActionParam.PrimitiveType<"string">} targetPath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateMigrationPlan extends ActionDefinition<initiateMigrationPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateMigrationPlan';
-    description: 'Start a new migration plan to extract records from a source repository into this artifact repository.';
+    description: "Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest.";
     displayName: 'Initiate Migration Plan';
     modifiedEntities: {
       MigrationPlan: {

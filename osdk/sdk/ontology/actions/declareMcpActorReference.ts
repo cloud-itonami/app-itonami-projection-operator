@@ -17,6 +17,12 @@ export namespace declareMcpActorReference {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,11 +53,11 @@ export namespace declareMcpActorReference {
       nullable: false;
       type: 'string';
     };
-    implementationStatus: {
-      displayName: 'ImplementationStatus';
+    implementationPresent: {
+      displayName: 'ImplementationPresent';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'boolean';
     };
     nanoid: {
       displayName: 'Nanoid';
@@ -59,8 +65,20 @@ export namespace declareMcpActorReference {
       nullable: false;
       type: 'string';
     };
-    referencedInFile: {
-      displayName: 'ReferencedInFile';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace declareMcpActorReference {
   };
 
   /**
-   * Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository.
+   * Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata.
    */
   export interface Params {
     readonly actorName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +121,15 @@ export namespace declareMcpActorReference {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly implementationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly implementationPresent?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly nanoid: ActionParam.PrimitiveType<'string'>;
 
-    readonly referencedInFile?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly toolCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +141,7 @@ export namespace declareMcpActorReference {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository.
+     * Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: declareMcpActorReference.Params,
@@ -132,21 +156,24 @@ export namespace declareMcpActorReference {
 }
 
 /**
- * Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository.
+ * Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [implementationStatus]
+ * @param {ActionParam.PrimitiveType<"boolean">} [implementationPresent]
  * @param {ActionParam.PrimitiveType<"string">} nanoid
- * @param {ActionParam.PrimitiveType<"string">} [referencedInFile]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} toolCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace declareMcpActorReference {
 export interface declareMcpActorReference extends ActionDefinition<declareMcpActorReference.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'declareMcpActorReference';
-    description: 'Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository.';
+    description: 'Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata.';
     displayName: 'Declare MCP Actor Reference';
     modifiedEntities: {
       McpActorDefinition: {

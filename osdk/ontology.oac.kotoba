@@ -6,76 +6,84 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-projection-operator")
   (:iri-base "https://itonami.cloud/ns/projection-operator-records#")
-
-  (class :projection-operator-records/ProjectionOperatorRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
-    (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/nanoid :projection-operator-records/sourceRevision :projection-operator-records/sourceTree :projection-operator-records/declaredUrl :projection-operator-records/artifactKind :projection-operator-records/isicRev5Code])
-    (:invariant "A StandaloneAppArtifact must have executableCodeBytes == 0; any non-zero value violates the repository's declared purpose as a record store.")
-    (:meaning "Root aggregate that enforces the invariant that this repository contains zero executable code — only declarative records and documentation."))
-
-  (class :projection-operator-records/MigrationPlan
-    (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
-    (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/planName :projection-operator-records/sourceRepository :projection-operator-records/targetRepository :projection-operator-records/status :projection-operator-records/startedAt :projection-operator-records/completedAt])
-    (:invariant "A SourceRevisionProvenance must have both sourceRevision and sourceTree populated; a null tree hash means reconciliation cannot be verified.")
-    (:meaning "Value object that captures the exact git revision and tree hash from which records were extracted, enabling full traceability."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :projection-operator-records/BlueprintDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/blueprintId :projection-operator-records/blueprintName :projection-operator-records/domain :projection-operator-records/isicRev5Code :projection-operator-records/registeredAt])
-    (:invariant "An McpActorDeclaration must have implementationStatus == 'absent'; if implementationStatus is 'present', the actor definition belongs in a d")
-    (:meaning "Concept representing an MCP actor that is documented but not implemented here, preventing readers from searching for code that does not exis"))
-
-  (class :projection-operator-records/McpActorDefinition
-    (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
-    (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/actorName :projection-operator-records/toolCount :projection-operator-records/nanoid :projection-operator-records/implementationStatus :projection-operator-records/referencedInFile])
-    (:invariant "An IsicClassificationBinding must reference a valid ISIC Rev.5 code that exists in the org-un-isic reference; invalid codes must be rejected")
-    (:meaning "Concept that binds a blueprint to an ISIC Rev.5 code, validated against the cloud-itonami/app-itonami-org-un-isic reference table."))
+    (:required [:projection-operator-records/entityId :projection-operator-records/blueprintId :projection-operator-records/blueprintName :projection-operator-records/isicRev5Code :projection-operator-records/domainTag])
+    (:invariant "An artifact declared as :kind :standalone-app-artifact must contain zero bytes of executable code; all runtime logic resides in external MCP")
+    (:meaning "governed-artifact"))
 
   (class :projection-operator-records/ExtractionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/sourcePath :projection-operator-records/targetPath :projection-operator-records/fileSizeBytes :projection-operator-records/checksumVerified :projection-operator-records/extractedAt])
-    (:invariant "An ExtractionIntegrityRecord must have checksumVerified == true before the associated ExtractionRecord can be marked as reconciled.")
-    (:meaning "Concept that records the integrity verification state of each extracted file, ensuring checksum reconciliation was performed."))
+    (:required [:projection-operator-records/entityId :projection-operator-records/sourceRepository :projection-operator-records/sourceRevision :projection-operator-records/sourceTreeHash :projection-operator-records/fileCount :projection-operator-records/totalBytes :projection-operator-records/checksumVerified])
+    (:invariant "Every extraction record must carry a sourceRevision and sourceTreeHash that are cryptographically verifiable against the origin repository a")
+    (:meaning "provenance-tracker"))
+
+  (class :projection-operator-records/McpActorDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :projection-operator-records/entityId)
+    (:required [:projection-operator-records/entityId :projection-operator-records/actorName :projection-operator-records/toolCount :projection-operator-records/nanoid :projection-operator-records/implementationPresent :projection-operator-records/registeredAt])
+    (:invariant "An MCP actor reference must set implementationPresent to false if and only if the actor's source code is not present in this repository.")
+    (:meaning "external-actor-declaration"))
+
+  (class :projection-operator-records/MigrationPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :projection-operator-records/entityId)
+    (:required [:projection-operator-records/entityId :projection-operator-records/planId :projection-operator-records/sourcePath :projection-operator-records/targetPath :projection-operator-records/status :projection-operator-records/initiatedAt])
+    (:invariant "A migration plan cannot transition from VALIDATE_ONLY to VALIDATE_AND_EXECUTE unless its validationDigest matches the current artifact state")
+    (:meaning "governance-enforcer"))
+
+  (class :projection-operator-records/ProjectionOperatorRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :projection-operator-records/entityId)
+    (:required [:projection-operator-records/entityId :projection-operator-records/artifactKind :projection-operator-records/declarationUrl :projection-operator-records/operatorNanoid :projection-operator-records/managerNanoid :projection-operator-records/storedFileCount :projection-operator-records/storedBytes])
+    (:invariant "A blueprint definition must carry exactly one ISIC Rev.5 code validated against the cloud-itonami/app-itonami-org-un-isic structure table (J")
+    (:meaning "classification-anchor"))
 
   (class :projection-operator-records/OperatorQuickstartGuide
     (:extends [:kotoba/Resource])
-    (:implements [:projection-operator-records/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :projection-operator-records/entityId)
-    (:required [:projection-operator-records/entityId :projection-operator-records/guidePath :projection-operator-records/wordCount :projection-operator-records/lastUpdated :projection-operator-records/isCurrent])
+    (:required [:projection-operator-records/entityId :projection-operator-records/guidePath :projection-operator-records/lastUpdated :projection-operator-records/procedureCount :projection-operator-records/isActive])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A documentation artifact providing step-by-step instructions for operating the projection operator records repository."))
+    (:meaning "A documentation record for the operator quickstart guide, tracking its version, last update, and referenced procedures."))
 
-  (relation :projection-operator-records/operatorHasBlueprint
-    (:from :projection-operator-records/ProjectionOperatorRecord)
-    (:to :projection-operator-records/BlueprintDefinition)
-    (:foreign-key :projection-operator-records/entityId))
-
-  (relation :projection-operator-records/migrationPlanExtractsOperator
-    (:from :projection-operator-records/MigrationPlan)
+  (relation :projection-operator-records/blueprintClassifiesOperator
+    (:from :projection-operator-records/BlueprintDefinition)
     (:to :projection-operator-records/ProjectionOperatorRecord)
     (:foreign-key :projection-operator-records/entityId))
 
-  (relation :projection-operator-records/operatorReferencesMcpActor
-    (:from :projection-operator-records/ProjectionOperatorRecord)
-    (:to :projection-operator-records/McpActorDefinition)
+  (relation :projection-operator-records/extractionProducedRecord
+    (:from :projection-operator-records/ExtractionRecord)
+    (:to :projection-operator-records/ProjectionOperatorRecord)
     (:foreign-key :projection-operator-records/entityId))
 
-  (relation :projection-operator-records/migrationPlanGeneratedExtraction
+  (relation :projection-operator-records/migrationPlanTracksExtraction
     (:from :projection-operator-records/MigrationPlan)
     (:to :projection-operator-records/ExtractionRecord)
+    (:foreign-key :projection-operator-records/entityId))
+
+  (relation :projection-operator-records/operatorReferencesActor
+    (:from :projection-operator-records/ProjectionOperatorRecord)
+    (:to :projection-operator-records/McpActorDefinition)
     (:foreign-key :projection-operator-records/entityId))
 
   (relation :projection-operator-records/operatorDocumentedByGuide
@@ -83,34 +91,52 @@
     (:to :projection-operator-records/OperatorQuickstartGuide)
     (:foreign-key :projection-operator-records/entityId))
 
+  (cross-relation :projection-operator-records/projectionOperatorRecordsToRepositoryAnchor
+    (:from :projection-operator-records/BlueprintDefinition)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :projection-operator-records/repositoryAnchorId))
+
+  (cross-relation :projection-operator-records/projectionOperatorRecordsToCanonicalParent
+    (:from :projection-operator-records/BlueprintDefinition)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :projection-operator-records/canonicalTargetId))
+
   (action :projection-operator-records/register-projection-operator
     (:target :projection-operator-records/ProjectionOperatorRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new projection operator record from source repository metadata, verifying tree hash reconciliation."))
+    (:meaning "Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics."))
 
   (action :projection-operator-records/initiate-migration-plan
     (:target :projection-operator-records/MigrationPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Start a new migration plan to extract records from a source repository into this artifact repository."))
+    (:meaning "Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest."))
 
   (action :projection-operator-records/verify-extraction-checksum
     (:target :projection-operator-records/ExtractionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-verify the checksum of an extracted file against the source tree hash to confirm integrity."))
+    (:meaning "Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property."))
 
   (action :projection-operator-records/classify-blueprint-isic
     (:target :projection-operator-records/BlueprintDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Assign or update the ISIC Rev.5 classification code for a blueprint definition against the org-un-isic reference."))
+    (:meaning "Assigns or updates the ISIC Rev.5 classification code on a blueprint definition, validating against the ISIC Rev.5 structure table."))
 
   (action :projection-operator-records/declare-mcp-actor-reference
     (:target :projection-operator-records/McpActorDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository."))
+    (:meaning "Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata."))
+
+  (action :projection-operator-records/update-operator-guide-status
+    (:target :projection-operator-records/OperatorQuickstartGuide)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the active status and last-updated timestamp of an operator quickstart guide record."))
 
 )

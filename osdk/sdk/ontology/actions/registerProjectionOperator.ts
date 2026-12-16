@@ -14,6 +14,12 @@ export namespace registerProjectionOperator {
     artifactKind: {
       displayName: 'ArtifactKind';
       multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
       nullable: true;
       type: 'string';
     };
@@ -23,10 +29,10 @@ export namespace registerProjectionOperator {
       nullable: false;
       type: 'timestamp';
     };
-    declaredUrl: {
-      displayName: 'DeclaredUrl';
+    declarationUrl: {
+      displayName: 'DeclarationUrl';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -53,29 +59,41 @@ export namespace registerProjectionOperator {
       nullable: false;
       type: 'string';
     };
-    isicRev5Code: {
-      displayName: 'IsicRev5Code';
+    managerNanoid: {
+      displayName: 'ManagerNanoid';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    nanoid: {
-      displayName: 'Nanoid';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    operatorNanoid: {
+      displayName: 'OperatorNanoid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceRevision: {
-      displayName: 'SourceRevision';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    sourceTree: {
-      displayName: 'SourceTree';
+    storedBytes: {
+      displayName: 'StoredBytes';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
+    };
+    storedFileCount: {
+      displayName: 'StoredFileCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,16 @@ export namespace registerProjectionOperator {
   };
 
   /**
-   * Create a new projection operator record from source repository metadata, verifying tree hash reconciliation.
+   * Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics.
    */
   export interface Params {
-    readonly artifactKind?: ActionParam.PrimitiveType<'string'> | null;
+    readonly artifactKind: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly declaredUrl?: ActionParam.PrimitiveType<'string'> | null;
+    readonly declarationUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +129,17 @@ export namespace registerProjectionOperator {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicRev5Code?: ActionParam.PrimitiveType<'string'> | null;
+    readonly managerNanoid?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly nanoid: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceRevision: ActionParam.PrimitiveType<'string'>;
+    readonly operatorNanoid: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceTree: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storedBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly storedFileCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace registerProjectionOperator {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new projection operator record from source repository metadata, verifying tree hash reconciliation.
+     * Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerProjectionOperator.Params,
@@ -140,30 +164,33 @@ export namespace registerProjectionOperator {
 }
 
 /**
- * Create a new projection operator record from source repository metadata, verifying tree hash reconciliation.
+ * Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [artifactKind]
+ * @param {ActionParam.PrimitiveType<"string">} artifactKind
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [declaredUrl]
+ * @param {ActionParam.PrimitiveType<"string">} declarationUrl
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [isicRev5Code]
- * @param {ActionParam.PrimitiveType<"string">} nanoid
- * @param {ActionParam.PrimitiveType<"string">} sourceRevision
- * @param {ActionParam.PrimitiveType<"string">} sourceTree
+ * @param {ActionParam.PrimitiveType<"string">} [managerNanoid]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} operatorNanoid
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [storedBytes]
+ * @param {ActionParam.PrimitiveType<"integer">} [storedFileCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerProjectionOperator extends ActionDefinition<registerProjectionOperator.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerProjectionOperator';
-    description: 'Create a new projection operator record from source repository metadata, verifying tree hash reconciliation.';
+    description: 'Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics.';
     displayName: 'Register Projection Operator';
     modifiedEntities: {
       ProjectionOperatorRecord: {

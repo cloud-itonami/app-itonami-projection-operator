@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-projection-operator" as
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-projection-operator-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.projectionoperatorrecords" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiProjectionOperator" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Projection Operator Record Repository" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the standalone app-artifact repository that stores projection-operator records, migration plans, and blueprint metadata extracted from etzhayyim/root." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Projection Operator Records" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the standalone-app-artifact repository that stores projection-operator records, extraction provenance, MCP actor definitions, and migration plans extracted from etzhayyim/root." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "projectionOperatorRecordsToRepositoryAnchor",
+    "fromObject": "BlueprintDefinition",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "projectionOperatorRecordsToCanonicalParent",
+    "fromObject": "BlueprintDefinition",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
 export const SDK_PACKAGE_NAME = "@itonami/projection-operator-records-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,11 +39,11 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProjectionOperatorRecord": "entityId",
-  "MigrationPlan": "entityId",
   "BlueprintDefinition": "entityId",
-  "McpActorDefinition": "entityId",
   "ExtractionRecord": "entityId",
+  "McpActorDefinition": "entityId",
+  "MigrationPlan": "entityId",
+  "ProjectionOperatorRecord": "entityId",
   "OperatorQuickstartGuide": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
@@ -43,6 +65,10 @@ export const ACTION_BINDINGS = {
   },
   "declare-mcp-actor-reference": {
     "objectType": "McpActorDefinition",
+    "primaryKey": "entityId"
+  },
+  "update-operator-guide-status": {
+    "objectType": "OperatorQuickstartGuide",
     "primaryKey": "entityId"
   }
 } as const;

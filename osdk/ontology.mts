@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,110 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-projection-operator under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objProjectionOperatorRecord = defineObject({
-  apiName: "ProjectionOperatorRecord",
-  displayName: "Projection Operator Record",
-  pluralDisplayName: "Projection Operator Records",
-  description: "A standalone app-artifact record representing a projection operator extracted from a source repository.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nanoid: str(),
-    sourceRevision: str(),
-    sourceTree: str(),
-    declaredUrl: str(),
-    artifactKind: str(),
-    isicRev5Code: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMigrationPlan = defineObject({
-  apiName: "MigrationPlan",
-  displayName: "Migration Plan",
-  pluralDisplayName: "Migration Plans",
-  description: "A YAML-defined migration plan used to orchestrate the extraction and reconciliation of records between repositories.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    planName: str(),
-    sourceRepository: str(),
-    targetRepository: str(),
-    status: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objBlueprintDefinition = defineObject({
   apiName: "BlueprintDefinition",
   displayName: "Blueprint Definition",
   pluralDisplayName: "Blueprint Definitions",
-  description: "An EDN blueprint definition that classifies and registers a projection operator within the itonami ecosystem.",
+  description: "A blueprint.edn declaration that classifies a projection-operator artifact within the itonami-lib blueprint schema, including ISIC Rev.5 classification and domain tag.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,37 +136,15 @@ export const objBlueprintDefinition = defineObject({
     entityId: str(),
     blueprintId: str(),
     blueprintName: str(),
-    domain: str(),
     isicRev5Code: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMcpActorDefinition = defineObject({
-  apiName: "McpActorDefinition",
-  displayName: "MCP Actor Definition",
-  pluralDisplayName: "MCP Actor Definitions",
-  description: "A declarative record describing an MCP actor (agent) referenced by AGENTS.md but not implemented in this repository.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actorName: str(),
-    toolCount: int(),
-    nanoid: str(),
-    implementationStatus: str(),
-    referencedInFile: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    domainTag: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,21 +154,107 @@ export const objExtractionRecord = defineObject({
   apiName: "ExtractionRecord",
   displayName: "Extraction Record",
   pluralDisplayName: "Extraction Records",
-  description: "A generated record documenting the extraction of files from a source repository into this artifact repository.",
+  description: "A generated record documenting the extraction of files from a source repository, including source revision, tree hash, and checksum verification status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    sourceRepository: str(),
+    sourceRevision: str(),
+    sourceTreeHash: str(),
+    fileCount: int(),
+    totalBytes: int(),
+    checksumVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMcpActorDefinition = defineObject({
+  apiName: "McpActorDefinition",
+  displayName: "MCP Actor Definition",
+  pluralDisplayName: "MCP Actor Definitions",
+  description: "A declarative record of an MCP actor (e.g. projection-manager-mcp, projection-operator-mcp, po-ui) referenced in AGENTS.md but not implemented in this repository.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    actorName: str(),
+    toolCount: int(),
+    nanoid: str(),
+    implementationPresent: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMigrationPlan = defineObject({
+  apiName: "MigrationPlan",
+  displayName: "Migration Plan",
+  pluralDisplayName: "Migration Plans",
+  description: "A plan record for migrating projection-operator artifacts from a source repository, tracking phases, status, and validation digest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    planId: str(),
     sourcePath: str(),
     targetPath: str(),
-    fileSizeBytes: int(),
-    checksumVerified: bool(),
-    extractedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    initiatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProjectionOperatorRecord = defineObject({
+  apiName: "ProjectionOperatorRecord",
+  displayName: "Projection Operator Record",
+  pluralDisplayName: "Projection Operator Records",
+  description: "A record representing a projection-operator artifact stored in this repository, including its kind declaration, origin provenance, and declaration URL.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactKind: str(),
+    declarationUrl: str(),
+    operatorNanoid: str(),
+    managerNanoid: str(),
+    storedFileCount: int(),
+    storedBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,111 +264,114 @@ export const objOperatorQuickstartGuide = defineObject({
   apiName: "OperatorQuickstartGuide",
   displayName: "Operator Quickstart Guide",
   pluralDisplayName: "Operator Quickstart Guides",
-  description: "A documentation artifact providing step-by-step instructions for operating the projection operator records repository.",
+  description: "A documentation record for the operator quickstart guide, tracking its version, last update, and referenced procedures.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     guidePath: str(),
-    wordCount: int(),
     lastUpdated: ts(),
-    isCurrent: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    procedureCount: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkOperatorHasBlueprint = defineLink({
-  apiName: "operatorHasBlueprint",
+export const linkBlueprintClassifiesOperator = defineLink({
+  apiName: "blueprintClassifiesOperator",
   one: {
-    object: objProjectionOperatorRecord,
-    metadata: {
-      apiName: "blueprintDefinitions",
-      displayName: "blueprintDefinitions",
-      pluralDisplayName: "blueprintDefinitions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objBlueprintDefinition,
     metadata: {
-      apiName: "operatorRecords",
-      displayName: "operatorRecords",
-      pluralDisplayName: "operatorRecords",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMigrationPlanExtractsOperator = defineLink({
-  apiName: "migrationPlanExtractsOperator",
-  one: {
-    object: objMigrationPlan,
-    metadata: {
-      apiName: "extractedOperators",
-      displayName: "extractedOperators",
-      pluralDisplayName: "extractedOperators",
+      apiName: "classifiedOperatorRecords",
+      displayName: "classifiedOperatorRecords",
+      pluralDisplayName: "classifiedOperatorRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProjectionOperatorRecord,
     metadata: {
-      apiName: "migrationPlans",
-      displayName: "migrationPlans",
-      pluralDisplayName: "migrationPlans",
+      apiName: "classifyingBlueprint",
+      displayName: "classifyingBlueprint",
+      pluralDisplayName: "classifyingBlueprint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorReferencesMcpActor = defineLink({
-  apiName: "operatorReferencesMcpActor",
+export const linkExtractionProducedRecord = defineLink({
+  apiName: "extractionProducedRecord",
   one: {
-    object: objProjectionOperatorRecord,
+    object: objExtractionRecord,
     metadata: {
-      apiName: "referencedMcpActors",
-      displayName: "referencedMcpActors",
-      pluralDisplayName: "referencedMcpActors",
+      apiName: "producedOperatorRecords",
+      displayName: "producedOperatorRecords",
+      pluralDisplayName: "producedOperatorRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMcpActorDefinition,
+    object: objProjectionOperatorRecord,
     metadata: {
-      apiName: "referencingOperators",
-      displayName: "referencingOperators",
-      pluralDisplayName: "referencingOperators",
+      apiName: "producingExtraction",
+      displayName: "producingExtraction",
+      pluralDisplayName: "producingExtraction",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationPlanGeneratedExtraction = defineLink({
-  apiName: "migrationPlanGeneratedExtraction",
+export const linkMigrationPlanTracksExtraction = defineLink({
+  apiName: "migrationPlanTracksExtraction",
   one: {
     object: objMigrationPlan,
     metadata: {
-      apiName: "extractionRecords",
-      displayName: "extractionRecords",
-      pluralDisplayName: "extractionRecords",
+      apiName: "trackedExtractions",
+      displayName: "trackedExtractions",
+      pluralDisplayName: "trackedExtractions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objExtractionRecord,
     metadata: {
-      apiName: "migrationPlans",
-      displayName: "migrationPlans",
-      pluralDisplayName: "migrationPlans",
+      apiName: "trackingMigrationPlan",
+      displayName: "trackingMigrationPlan",
+      pluralDisplayName: "trackingMigrationPlan",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkOperatorReferencesActor = defineLink({
+  apiName: "operatorReferencesActor",
+  one: {
+    object: objProjectionOperatorRecord,
+    metadata: {
+      apiName: "referencedActorDefinitions",
+      displayName: "referencedActorDefinitions",
+      pluralDisplayName: "referencedActorDefinitions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMcpActorDefinition,
+    metadata: {
+      apiName: "referencingOperatorRecord",
+      displayName: "referencingOperatorRecord",
+      pluralDisplayName: "referencingOperatorRecord",
       visibility: "NORMAL",
     },
   },
@@ -322,35 +383,81 @@ export const linkOperatorDocumentedByGuide = defineLink({
   one: {
     object: objProjectionOperatorRecord,
     metadata: {
-      apiName: "quickstartGuides",
-      displayName: "quickstartGuides",
-      pluralDisplayName: "quickstartGuides",
+      apiName: "documentingGuides",
+      displayName: "documentingGuides",
+      pluralDisplayName: "documentingGuides",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOperatorQuickstartGuide,
     metadata: {
-      apiName: "documentedOperators",
-      displayName: "documentedOperators",
-      pluralDisplayName: "documentedOperators",
+      apiName: "documentedOperatorRecord",
+      displayName: "documentedOperatorRecord",
+      pluralDisplayName: "documentedOperatorRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "projectionOperatorRecordsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "projectionOperatorRecordsGovernedRecords",
+      displayName: "projectionOperatorRecordsGovernedRecords",
+      pluralDisplayName: "projectionOperatorRecordsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "projectionOperatorRecordsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "projectionOperatorRecordsDomainItems",
+      displayName: "projectionOperatorRecordsDomainItems",
+      pluralDisplayName: "projectionOperatorRecordsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBlueprintDefinition,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterProjectionOperator = defineCreateObjectAction({
   objectType: objProjectionOperatorRecord,
   apiName: "register-projection-operator",
   displayName: "Register Projection Operator",
-  description: "Create a new projection operator record from source repository metadata, verifying tree hash reconciliation.",
+  description: "Registers a new projection-operator artifact record with its kind declaration, origin provenance, nanoid identifiers, and stored file metrics.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    nanoid: reqStr(),
-    sourceRevision: reqStr(),
-    sourceTree: reqStr(),
+    artifactKind: reqStr(),
+    declarationUrl: reqStr(),
+    operatorNanoid: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +470,13 @@ export const actionInitiateMigrationPlan = defineCreateObjectAction({
   objectType: objMigrationPlan,
   apiName: "initiate-migration-plan",
   displayName: "Initiate Migration Plan",
-  description: "Start a new migration plan to extract records from a source repository into this artifact repository.",
+  description: "Creates a new migration plan record linking a source repository path to a target path, setting initial status to 'pending' and computing the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    planName: reqStr(),
-    sourceRepository: reqStr(),
-    targetRepository: reqStr(),
+    planId: reqStr(),
+    sourcePath: reqStr(),
+    targetPath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +489,13 @@ export const actionVerifyExtractionChecksum = defineCreateObjectAction({
   objectType: objExtractionRecord,
   apiName: "verify-extraction-checksum",
   displayName: "Verify Extraction Checksum",
-  description: "Re-verify the checksum of an extracted file against the source tree hash to confirm integrity.",
+  description: "Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourcePath: reqStr(),
-    targetPath: reqStr(),
-    fileSizeBytes: reqInt(),
+    sourceRepository: reqStr(),
+    sourceRevision: reqStr(),
+    sourceTreeHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,13 +508,13 @@ export const actionClassifyBlueprintIsic = defineCreateObjectAction({
   objectType: objBlueprintDefinition,
   apiName: "classify-blueprint-isic",
   displayName: "Classify Blueprint ISIC",
-  description: "Assign or update the ISIC Rev.5 classification code for a blueprint definition against the org-un-isic reference.",
+  description: "Assigns or updates the ISIC Rev.5 classification code on a blueprint definition, validating against the ISIC Rev.5 structure table.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     blueprintId: reqStr(),
     blueprintName: reqStr(),
-    domain: reqStr(),
+    isicRev5Code: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +527,32 @@ export const actionDeclareMcpActorReference = defineCreateObjectAction({
   objectType: objMcpActorDefinition,
   apiName: "declare-mcp-actor-reference",
   displayName: "Declare MCP Actor Reference",
-  description: "Register a new MCP actor definition that is referenced by AGENTS.md but not implemented in this repository.",
+  description: "Registers a declarative reference to an MCP actor (such as projection-manager-mcp or projection-operator-mcp) with its nanoid and tool count metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     actorName: reqStr(),
     toolCount: reqInt(),
     nanoid: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateOperatorGuideStatus = defineCreateObjectAction({
+  objectType: objOperatorQuickstartGuide,
+  apiName: "update-operator-guide-status",
+  displayName: "Update Operator Guide Status",
+  description: "Updates the active status and last-updated timestamp of an operator quickstart guide record.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    guidePath: reqStr(),
+    lastUpdated: reqTs(),
+    procedureCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

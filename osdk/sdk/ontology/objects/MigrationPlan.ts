@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProjectionOperatorRecord } from './ProjectionOperatorRecord.js';
 import type { ExtractionRecord } from './ExtractionRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +17,33 @@ import type {
 
 export namespace MigrationPlan {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'planName'
-    | 'sourceRepository'
-    | 'startedAt'
+    | 'initiatedAt'
+    | 'ontologyVerificationState'
+    | 'planId'
+    | 'repositoryAnchorId'
+    | 'sourcePath'
     | 'status'
-    | 'targetRepository'
+    | 'targetPath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly extractedOperators: ProjectionOperatorRecord.ObjectSet;
-    readonly extractionRecords: ExtractionRecord.ObjectSet;
+    readonly trackedExtractions: ExtractionRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +77,33 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'PlanName'
+     *   display name: 'InitiatedAt'
      */
-    readonly planName: $PropType['string'] | undefined;
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRepository'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceRepository: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'PlanId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly planId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourcePath'
+     */
+    readonly sourcePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +113,9 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'TargetRepository'
+     *   display name: 'TargetPath'
      */
-    readonly targetRepository: $PropType['string'] | undefined;
+    readonly targetPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +158,7 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     strictProps: MigrationPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationPlan';
-    description: 'A YAML-defined migration plan used to orchestrate the extraction and reconciliation of records between repositories.';
+    description: 'A plan record for migrating projection-operator artifacts from a source repository, tracking phases, status, and validation digest.';
     displayName: 'Migration Plan';
     icon: {
       type: 'blueprint';
@@ -155,14 +167,13 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      extractedOperators: $ObjectMetadata.Link<ProjectionOperatorRecord, true>;
-      extractionRecords: $ObjectMetadata.Link<ExtractionRecord, true>;
+      trackedExtractions: $ObjectMetadata.Link<ExtractionRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +182,9 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +218,33 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlanName'
+       *   display name: 'InitiatedAt'
        */
-      planName: $PropertyDef<'string', 'nullable', 'single'>;
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRepository'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceRepository: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'PlanId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      planId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourcePath'
+       */
+      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +254,9 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetRepository'
+       *   display name: 'TargetPath'
        */
-      targetRepository: $PropertyDef<'string', 'nullable', 'single'>;
+      targetPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ProjectionOperatorRecord } from './ProjectionOperatorRecord.js';
 import type { MigrationPlan } from './MigrationPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,24 +18,35 @@ import type {
 
 export namespace ExtractionRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'checksumVerified'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'extractedAt'
-    | 'fileSizeBytes'
+    | 'fileCount'
     | 'governanceStatus'
-    | 'sourcePath'
-    | 'targetPath'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceRepository'
+    | 'sourceRevision'
+    | 'sourceTreeHash'
+    | 'totalBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migrationPlans: $SingleLinkAccessor<MigrationPlan>;
+    readonly producedOperatorRecords: ProjectionOperatorRecord.ObjectSet;
+    readonly trackingMigrationPlan: $SingleLinkAccessor<MigrationPlan>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +80,9 @@ export namespace ExtractionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ExtractedAt'
+     *   display name: 'FileCount'
      */
-    readonly extractedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FileSizeBytes'
-     */
-    readonly fileSizeBytes: $PropType['integer'] | undefined;
+    readonly fileCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +92,39 @@ export namespace ExtractionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetPath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRepository'
+     */
+    readonly sourceRepository: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRevision'
+     */
+    readonly sourceRevision: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceTreeHash'
+     */
+    readonly sourceTreeHash: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalBytes'
+     */
+    readonly totalBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface ExtractionRecord extends $ObjectTypeDefinition {
     strictProps: ExtractionRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExtractionRecord';
-    description: 'A generated record documenting the extraction of files from a source repository into this artifact repository.';
+    description: 'A generated record documenting the extraction of files from a source repository, including source revision, tree hash, and checksum verification status.';
     displayName: 'Extraction Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,25 @@ export interface ExtractionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migrationPlans: $ObjectMetadata.Link<MigrationPlan, false>;
+      producedOperatorRecords: $ObjectMetadata.Link<ProjectionOperatorRecord, true>;
+      trackingMigrationPlan: $ObjectMetadata.Link<MigrationPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +228,9 @@ export interface ExtractionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExtractedAt'
+       *   display name: 'FileCount'
        */
-      extractedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FileSizeBytes'
-       */
-      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      fileCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +240,39 @@ export interface ExtractionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'OntologyVerificationState'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetPath'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRepository'
+       */
+      sourceRepository: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRevision'
+       */
+      sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceTreeHash'
+       */
+      sourceTreeHash: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalBytes'
+       */
+      totalBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

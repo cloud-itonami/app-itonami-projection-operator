@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyExtractionChecksum {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     checksumVerified: {
       displayName: 'ChecksumVerified';
       multiplicity: false;
@@ -41,16 +47,10 @@ export namespace verifyExtractionChecksum {
       nullable: false;
       type: 'string';
     };
-    extractedAt: {
-      displayName: 'ExtractedAt';
+    fileCount: {
+      displayName: 'FileCount';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    fileSizeBytes: {
-      displayName: 'FileSizeBytes';
-      multiplicity: false;
-      nullable: false;
       type: 'integer';
     };
     governanceStatus: {
@@ -59,17 +59,41 @@ export namespace verifyExtractionChecksum {
       nullable: false;
       type: 'string';
     };
-    sourcePath: {
-      displayName: 'SourcePath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceRepository: {
+      displayName: 'SourceRepository';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetPath: {
-      displayName: 'TargetPath';
+    sourceRevision: {
+      displayName: 'SourceRevision';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    sourceTreeHash: {
+      displayName: 'SourceTreeHash';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    totalBytes: {
+      displayName: 'TotalBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,11 @@ export namespace verifyExtractionChecksum {
   };
 
   /**
-   * Re-verify the checksum of an extracted file against the source tree hash to confirm integrity.
+   * Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly checksumVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -99,15 +125,21 @@ export namespace verifyExtractionChecksum {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly extractedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly fileCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourcePath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceRepository: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourceRevision: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourceTreeHash: ActionParam.PrimitiveType<'string'>;
+
+    readonly totalBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace verifyExtractionChecksum {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-verify the checksum of an extracted file against the source tree hash to confirm integrity.
+     * Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyExtractionChecksum.Params,
@@ -132,29 +164,33 @@ export namespace verifyExtractionChecksum {
 }
 
 /**
- * Re-verify the checksum of an extracted file against the source tree hash to confirm integrity.
+ * Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"boolean">} [checksumVerified]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [extractedAt]
- * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
+ * @param {ActionParam.PrimitiveType<"integer">} [fileCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} sourcePath
- * @param {ActionParam.PrimitiveType<"string">} targetPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceRepository
+ * @param {ActionParam.PrimitiveType<"string">} sourceRevision
+ * @param {ActionParam.PrimitiveType<"string">} sourceTreeHash
+ * @param {ActionParam.PrimitiveType<"integer">} [totalBytes]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyExtractionChecksum extends ActionDefinition<verifyExtractionChecksum.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyExtractionChecksum';
-    description: 'Re-verify the checksum of an extracted file against the source tree hash to confirm integrity.';
+    description: 'Verifies the SHA-256 checksum of an extraction record against the source tree hash and updates the checksumVerified property.';
     displayName: 'Verify Extraction Checksum';
     modifiedEntities: {
       ExtractionRecord: {
