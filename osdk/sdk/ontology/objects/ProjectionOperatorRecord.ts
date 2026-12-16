@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BlueprintDefinition } from './BlueprintDefinition.js';
-import type { MigrationPlan } from './MigrationPlan.js';
+import type { ExtractionRecord } from './ExtractionRecord.js';
 import type { McpActorDefinition } from './McpActorDefinition.js';
 import type { OperatorQuickstartGuide } from './OperatorQuickstartGuide.js';
 import type {
@@ -21,24 +21,27 @@ import type {
 export namespace ProjectionOperatorRecord {
   export type PropertyKeys =
     | 'artifactKind'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredUrl'
+    | 'declarationUrl'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicRev5Code'
-    | 'nanoid'
-    | 'sourceRevision'
-    | 'sourceTree'
+    | 'managerNanoid'
+    | 'ontologyVerificationState'
+    | 'operatorNanoid'
+    | 'repositoryAnchorId'
+    | 'storedBytes'
+    | 'storedFileCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blueprintDefinitions: BlueprintDefinition.ObjectSet;
-    readonly migrationPlans: $SingleLinkAccessor<MigrationPlan>;
-    readonly quickstartGuides: OperatorQuickstartGuide.ObjectSet;
-    readonly referencedMcpActors: McpActorDefinition.ObjectSet;
+    readonly classifyingBlueprint: $SingleLinkAccessor<BlueprintDefinition>;
+    readonly documentingGuides: OperatorQuickstartGuide.ObjectSet;
+    readonly producingExtraction: $SingleLinkAccessor<ExtractionRecord>;
+    readonly referencedActorDefinitions: McpActorDefinition.ObjectSet;
   }
 
   export interface Props {
@@ -51,15 +54,21 @@ export namespace ProjectionOperatorRecord {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredUrl'
+     *   display name: 'DeclarationUrl'
      */
-    readonly declaredUrl: $PropType['string'] | undefined;
+    readonly declarationUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,27 +96,39 @@ export namespace ProjectionOperatorRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsicRev5Code'
+     *   display name: 'ManagerNanoid'
      */
-    readonly isicRev5Code: $PropType['string'] | undefined;
+    readonly managerNanoid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Nanoid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nanoid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRevision'
+     *   display name: 'OperatorNanoid'
      */
-    readonly sourceRevision: $PropType['string'] | undefined;
+    readonly operatorNanoid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceTree'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceTree: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoredBytes'
+     */
+    readonly storedBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoredFileCount'
+     */
+    readonly storedFileCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +171,7 @@ export interface ProjectionOperatorRecord extends $ObjectTypeDefinition {
     strictProps: ProjectionOperatorRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProjectionOperatorRecord';
-    description: 'A standalone app-artifact record representing a projection operator extracted from a source repository.';
+    description: 'A record representing a projection-operator artifact stored in this repository, including its kind declaration, origin provenance, and declaration URL.';
     displayName: 'Projection Operator Record';
     icon: {
       type: 'blueprint';
@@ -159,16 +180,16 @@ export interface ProjectionOperatorRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprintDefinitions: $ObjectMetadata.Link<BlueprintDefinition, true>;
-      migrationPlans: $ObjectMetadata.Link<MigrationPlan, false>;
-      quickstartGuides: $ObjectMetadata.Link<OperatorQuickstartGuide, true>;
-      referencedMcpActors: $ObjectMetadata.Link<McpActorDefinition, true>;
+      classifyingBlueprint: $ObjectMetadata.Link<BlueprintDefinition, false>;
+      documentingGuides: $ObjectMetadata.Link<OperatorQuickstartGuide, true>;
+      producingExtraction: $ObjectMetadata.Link<ExtractionRecord, false>;
+      referencedActorDefinitions: $ObjectMetadata.Link<McpActorDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -183,15 +204,21 @@ export interface ProjectionOperatorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredUrl'
+       *   display name: 'DeclarationUrl'
        */
-      declaredUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      declarationUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,27 +246,39 @@ export interface ProjectionOperatorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicRev5Code'
+       *   display name: 'ManagerNanoid'
        */
-      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
+      managerNanoid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Nanoid'
+       *   display name: 'OntologyVerificationState'
        */
-      nanoid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRevision'
+       *   display name: 'OperatorNanoid'
        */
-      sourceRevision: $PropertyDef<'string', 'nullable', 'single'>;
+      operatorNanoid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceTree'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceTree: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoredBytes'
+       */
+      storedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoredFileCount'
+       */
+      storedFileCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

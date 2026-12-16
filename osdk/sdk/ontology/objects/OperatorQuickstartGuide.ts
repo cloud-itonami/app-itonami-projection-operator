@@ -17,23 +17,32 @@ import type {
 
 export namespace OperatorQuickstartGuide {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'guidePath'
-    | 'isCurrent'
+    | 'isActive'
     | 'lastUpdated'
+    | 'ontologyVerificationState'
+    | 'procedureCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wordCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly documentedOperators: $SingleLinkAccessor<ProjectionOperatorRecord>;
+    readonly documentedOperatorRecord: $SingleLinkAccessor<ProjectionOperatorRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,33 @@ export namespace OperatorQuickstartGuide {
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'IsActive'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LastUpdated'
      */
     readonly lastUpdated: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProcedureCount'
+     */
+    readonly procedureCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +121,6 @@ export namespace OperatorQuickstartGuide {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WordCount'
-     */
-    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface OperatorQuickstartGuide extends $ObjectTypeDefinition {
     strictProps: OperatorQuickstartGuide.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorQuickstartGuide';
-    description: 'A documentation artifact providing step-by-step instructions for operating the projection operator records repository.';
+    description: 'A documentation record for the operator quickstart guide, tracking its version, last update, and referenced procedures.';
     displayName: 'Operator Quickstart Guide';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface OperatorQuickstartGuide extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documentedOperators: $ObjectMetadata.Link<ProjectionOperatorRecord, false>;
+      documentedOperatorRecord: $ObjectMetadata.Link<ProjectionOperatorRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,33 @@ export interface OperatorQuickstartGuide extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'IsActive'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastUpdated'
        */
       lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProcedureCount'
+       */
+      procedureCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +256,6 @@ export interface OperatorQuickstartGuide extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WordCount'
-       */
-      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.OperatorQuickstartGuide';
     status: 'ACTIVE';

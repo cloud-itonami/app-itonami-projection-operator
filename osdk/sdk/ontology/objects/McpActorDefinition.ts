@@ -18,20 +18,23 @@ import type {
 export namespace McpActorDefinition {
   export type PropertyKeys =
     | 'actorName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'implementationStatus'
+    | 'implementationPresent'
     | 'nanoid'
-    | 'referencedInFile'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'toolCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencingOperators: $SingleLinkAccessor<ProjectionOperatorRecord>;
+    readonly referencingOperatorRecord: $SingleLinkAccessor<ProjectionOperatorRecord>;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace McpActorDefinition {
      *   display name: 'ActorName'
      */
     readonly actorName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +83,9 @@ export namespace McpActorDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'ImplementationStatus'
+     *   display name: 'ImplementationPresent'
      */
-    readonly implementationStatus: $PropType['string'] | undefined;
+    readonly implementationPresent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +95,21 @@ export namespace McpActorDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'ReferencedInFile'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly referencedInFile: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface McpActorDefinition extends $ObjectTypeDefinition {
     strictProps: McpActorDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpActorDefinition';
-    description: 'A declarative record describing an MCP actor (agent) referenced by AGENTS.md but not implemented in this repository.';
+    description: 'A declarative record of an MCP actor (e.g. projection-manager-mcp, projection-operator-mcp, po-ui) referenced in AGENTS.md but not implemented in this repository.';
     displayName: 'MCP Actor Definition';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface McpActorDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingOperators: $ObjectMetadata.Link<ProjectionOperatorRecord, false>;
+      referencingOperatorRecord: $ObjectMetadata.Link<ProjectionOperatorRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +185,12 @@ export interface McpActorDefinition extends $ObjectTypeDefinition {
        *   display name: 'ActorName'
        */
       actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +224,9 @@ export interface McpActorDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImplementationStatus'
+       *   display name: 'ImplementationPresent'
        */
-      implementationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      implementationPresent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +236,21 @@ export interface McpActorDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReferencedInFile'
+       *   display name: 'OntologyVerificationState'
        */
-      referencedInFile: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
